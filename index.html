@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海报万花筒 - 海报制作工具平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-palette"></i>
+            <span>海报万花筒</span>
+        </div>
+        <div class="nav-steps">
+            <div class="step-indicator active" data-step="1">
+                <span class="step-num">1</span>
+                <span class="step-text">填写内容</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="2">
+                <span class="step-num">2</span>
+                <span class="step-text">生成Prompt</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="3">
+                <span class="step-num">3</span>
+                <span class="step-text">预览导出</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 步骤一：表单页面 -->
+    <section id="step1" class="step-section active">
+        <div class="container">
+            <div class="section-header">
+                <h1><i class="fas fa-edit"></i> 第一步：填写海报内容</h1>
+                <p class="section-desc">请填写以下信息，系统将为您生成海报制作Prompt</p>
+            </div>
+
+            <!-- 模板选择 -->
+            <div class="form-card template-selector">
+                <h3 class="card-title"><i class="fas fa-th-large"></i> 选择海报模板风格</h3>
+                <div class="template-grid">
+                    <div class="template-item active" data-template="tech-blue" title="适合技术分享、产品发布等场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #1a237e, #3949ab);">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <span>科技蓝</span>
+                    </div>
+                    <div class="template-item" data-template="warm-orange" title="适合活动宣传、课程推广等场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #e65100, #ff9800);">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <span>活力橙</span>
+                    </div>
+                    <div class="template-item" data-template="elegant-purple" title="适合高端论坛、峰会等场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #4a148c, #9c27b0);">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <span>典雅紫</span>
+                    </div>
+                    <div class="template-item" data-template="fresh-green" title="适合环保、健康、教育类场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #1b5e20, #4caf50);">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <span>清新绿</span>
+                    </div>
+                    <div class="template-item" data-template="business-dark" title="适合商务会议、企业宣讲等场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #212121, #424242);">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <span>商务黑</span>
+                    </div>
+                    <div class="template-item" data-template="creative-gradient" title="适合创意活动、设计分享等场景">
+                        <div class="template-preview" style="background: linear-gradient(135deg, #ec407a, #ab47bc, #42a5f5);">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                        </div>
+                        <span>创意渐变</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第1行：海报底图 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-image"></i> 海报底图（如有）
+                    <span class="hint-badge" title="上传自定义底图后，将覆盖模板默认背景。支持 JPG、PNG、GIF、WebP 格式">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="upload-area" id="bgUploadArea">
+                    <input type="file" id="bgUpload" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                    <div class="upload-placeholder" id="bgPlaceholder">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>点击或拖拽上传底图</p>
+                        <span class="upload-hint">支持 JPG、PNG、GIF、WebP 格式</span>
+                    </div>
+                    <div class="upload-preview" id="bgPreview" style="display:none;">
+                        <img id="bgPreviewImg" src="" alt="底图预览">
+                        <button class="remove-btn" data-target="bg" title="移除底图"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第2行：色彩风格 -->
+            <div class="form-card" id="colorCard">
+                <h3 class="card-title">
+                    <i class="fas fa-palette"></i> 请选择海报整体色彩风格
+                    <span class="hint-badge" title="选择一套预设配色方案应用到海报中。如已上传底图，此选项将自动禁用">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="color-select-wrapper">
+                    <select id="colorScheme" class="form-select">
+                        <option value="auto">跟随模板默认配色</option>
+                        <optgroup label="经典配色">
+                            <option value="black-gold">黑金尊贵 — 纯黑底+金色点缀，高端大气</option>
+                            <option value="blue-gold">蓝金经典 — 深蓝底+金色点缀，沉稳专业</option>
+                            <option value="red-white">红白喜庆 — 中国红+白色，节日庆典</option>
+                            <option value="gray-blue">简约商务 — 灰蓝+白色，干净利落</option>
+                        </optgroup>
+                        <optgroup label="渐变色系">
+                            <option value="purple-pink">紫粉浪漫 — 紫色+粉色渐变，优雅柔美</option>
+                            <option value="blue-purple">蓝紫星空 — 深蓝+紫色渐变，科幻宇宙</option>
+                            <option value="sunset">日落晚霞 — 橙红+紫色渐变，温暖浪漫</option>
+                            <option value="ocean-green">海洋深绿 — 深蓝+翠绿渐变，自然清新</option>
+                            <option value="rose-gold">玫瑰金 — 粉色+金色渐变，时尚轻奢</option>
+                        </optgroup>
+                        <optgroup label="活力色系">
+                            <option value="dark-neon">暗夜霓虹 — 深色底+霓虹色光效，赛博朋克</option>
+                            <option value="orange-yellow">暖阳活力 — 橙色+明黄，充满能量</option>
+                            <option value="green-white">清新自然 — 森林绿+白色，健康生态</option>
+                            <option value="coral-teal">珊瑚青 — 珊瑚粉+青色，活泼新潮</option>
+                        </optgroup>
+                        <optgroup label="简约色系">
+                            <option value="mono-dark">极简深色 — 深灰+白色，极致简约</option>
+                            <option value="mono-light">极简浅色 — 纯白+淡灰，清爽干净</option>
+                            <option value="warm-beige">暖米色 — 米白+深棕，温馨文艺</option>
+                            <option value="ice-blue">冰川蓝 — 浅蓝+白色，清凉透彻</option>
+                        </optgroup>
+                    </select>
+                    <div class="disabled-tip" id="colorDisabledTip" style="display:none;">
+                        <i class="fas fa-info-circle"></i> 已上传底图，色彩风格将以底图为准
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第3行：Logo上传 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-star"></i> Logo上传
+                    <span class="hint-badge" title="上传活动/公司Logo，最多6个。支持 JPG、PNG、GIF、WebP、SVG 格式">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="logo-upload-area">
+                    <div class="logo-grid" id="logoGrid">
+                        <!-- logo预览会动态添加到这里 -->
+                    </div>
+                    <div class="upload-area small" id="logoUploadArea">
+                        <input type="file" id="logoUpload" accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml" multiple hidden>
+                        <div class="upload-placeholder">
+                            <i class="fas fa-plus"></i>
+                            <p>上传Logo</p>
+                            <span class="upload-hint">最多6个，支持SVG</span>
+                        </div>
+                    </div>
+                    <div class="logo-count"><span id="logoCount">0</span>/6</div>
+                </div>
+            </div>
+
+            <!-- 分享主题 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-heading"></i> 分享主题
+                    <span class="hint-badge" title="填写本次分享/活动的主题名称，将作为海报的大标题">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <input type="text" id="shareTitle" class="form-input" placeholder="请输入分享主题，例如：混元AI播客 — 从文档到声音的智能重构">
+            </div>
+
+            <!-- 第4行：内容介绍 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-file-alt"></i> 内容介绍
+                    <span class="hint-badge" title="简要描述海报的主题内容、活动背景等信息">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <textarea id="contentIntro" class="form-textarea" rows="4" placeholder="请输入内容介绍，例如：本次分享将深入探讨AI技术在实际业务中的应用..."></textarea>
+            </div>
+
+            <!-- 分享嘉宾 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-user-tie"></i> 分享嘉宾
+                    <span class="hint-badge" title="添加讲师姓名和头像，头像将嵌入到生成的海报中。可添加多位嘉宾">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="speakers-list" id="speakersList">
+                    <!-- 默认两个嘉宾卡片由JS动态生成 -->
+                </div>
+                <button type="button" class="add-speaker-btn" id="btnAddSpeaker" title="添加更多分享嘉宾">
+                    <i class="fas fa-plus"></i> 添加嘉宾
+                </button>
+            </div>
+
+            <!-- 内容大纲 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-list-ol"></i> 内容大纲
+                    <span class="hint-badge" title="列出海报的核心内容要点或议程大纲，每行一个要点">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <textarea id="contentOutline" class="form-textarea" rows="4" placeholder="请输入内容大纲，每行一个要点，例如：&#10;1. 技术架构解析&#10;2. 核心算法讲解&#10;3. 实战案例分享"></textarea>
+            </div>
+
+            <!-- 课程收益 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-trophy"></i> 课程收益
+                    <span class="hint-badge" title="描述参与者能从中获得什么收益或价值">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <textarea id="courseBenefits" class="form-textarea" rows="4" placeholder="请输入课程收益，例如：&#10;- 掌握核心技术原理&#10;- 了解实际应用场景&#10;- 获取实战经验"></textarea>
+            </div>
+
+            <!-- 第8行：分享时间 + 分享形式 -->
+            <div class="form-card">
+                <div class="form-row-double">
+                    <div class="form-col">
+                        <h3 class="card-title">
+                            <i class="fas fa-clock"></i> 分享时间
+                            <span class="hint-badge" title="选择分享活动的日期和时间">
+                                <i class="fas fa-question-circle"></i>
+                            </span>
+                        </h3>
+                        <input type="datetime-local" id="shareTime" class="form-input" step="60">
+                    </div>
+                    <div class="form-col">
+                        <h3 class="card-title">
+                            <i class="fas fa-video"></i> 分享形式
+                            <span class="hint-badge" title="选择分享活动的举办方式">
+                                <i class="fas fa-question-circle"></i>
+                            </span>
+                        </h3>
+                        <select id="shareFormat" class="form-select">
+                            <option value="线上直播" selected>线上直播</option>
+                            <option value="线下">线下</option>
+                            <option value="线上+线下">线上+线下</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 群二维码 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-qrcode"></i> 群二维码
+                    <span class="hint-badge" title="上传活动交流群的二维码图片，方便参与者扫码入群">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="upload-area" id="qrcodeUploadArea">
+                    <input type="file" id="qrcodeUpload" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                    <div class="upload-placeholder" id="qrcodePlaceholder">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>点击或拖拽上传二维码</p>
+                        <span class="upload-hint">支持 JPG、PNG、GIF、WebP 格式</span>
+                    </div>
+                    <div class="upload-preview" id="qrcodePreview" style="display:none;">
+                        <img id="qrcodePreviewImg" src="" alt="二维码预览">
+                        <button class="remove-btn" data-target="qrcode" title="移除二维码"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第11行：礼品图 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-gift"></i> 礼品图
+                    <span class="hint-badge" title="上传活动礼品的展示图片，吸引更多参与者">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="upload-area" id="giftUploadArea">
+                    <input type="file" id="giftUpload" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                    <div class="upload-placeholder" id="giftPlaceholder">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>点击或拖拽上传礼品图</p>
+                        <span class="upload-hint">支持 JPG、PNG、GIF、WebP 格式</span>
+                    </div>
+                    <div class="upload-preview" id="giftPreview" style="display:none;">
+                        <img id="giftPreviewImg" src="" alt="礼品图预览">
+                        <button class="remove-btn" data-target="gift" title="移除礼品图"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第12行：落款 -->
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-pen-fancy"></i> 落款
+                    <span class="hint-badge" title="海报底部的署名或联系信息">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <textarea id="signature" class="form-textarea" rows="2" placeholder="请输入落款信息">关于本课程如有疑问，欢迎随时联系ericxyliu(刘晓轶)、v_yyunnchen(陈艺芸)，谢谢!</textarea>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="btnReset" title="清空所有已填写的内容">
+                    <i class="fas fa-redo"></i> 重置表单
+                </button>
+                <button class="btn btn-primary" id="btnGenPrompt" title="根据填写内容生成Prompt">
+                    生成Prompt <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 步骤二：Prompt生成与编辑 -->
+    <section id="step2" class="step-section">
+        <div class="container">
+            <div class="section-header">
+                <h1><i class="fas fa-magic"></i> 第二步：Prompt生成与编辑</h1>
+                <p class="section-desc">以下Prompt已根据您的表单内容自动生成，您可以编辑调整后复制到CodeBuddy中生成HTML</p>
+            </div>
+
+            <div class="prompt-area">
+                <div class="prompt-toolbar">
+                    <span class="prompt-label"><i class="fas fa-robot"></i> 生成的Prompt</span>
+                    <div class="prompt-actions">
+                        <button class="btn-icon" id="btnCopyPrompt" title="复制Prompt到剪贴板">
+                            <i class="fas fa-copy"></i> 复制
+                        </button>
+                        <button class="btn-icon" id="btnResetPrompt" title="恢复为自动生成的Prompt">
+                            <i class="fas fa-undo"></i> 还原
+                        </button>
+                    </div>
+                </div>
+                <textarea id="promptEditor" class="prompt-textarea" rows="20"></textarea>
+            </div>
+
+            <div class="workflow-tip">
+                <div class="tip-icon"><i class="fas fa-lightbulb"></i></div>
+                <div class="tip-content">
+                    <h4>使用流程</h4>
+                    <ol>
+                        <li>检查并编辑上方的Prompt（如需要）</li>
+                        <li>点击 <strong>"复制"</strong> 按钮，将Prompt复制到剪贴板</li>
+                        <li>打开 <strong>CodeBuddy</strong>，将Prompt粘贴到对话框中发送</li>
+                        <li>等待CodeBuddy生成完整的HTML代码</li>
+                        <li>复制生成的HTML代码，回到本页面点击 <strong>"下一步"</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="btnBackToForm">
+                    <i class="fas fa-arrow-left"></i> 返回修改
+                </button>
+                <button class="btn btn-primary" id="btnGoToPreview">
+                    下一步：粘贴HTML <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 步骤三：HTML编辑与预览导出 -->
+    <section id="step3" class="step-section">
+        <div class="container-wide">
+            <div class="section-header">
+                <h1><i class="fas fa-eye"></i> 第三步：预览与导出</h1>
+                <p class="section-desc">粘贴CodeBuddy生成的HTML代码，实时预览并导出为图片</p>
+            </div>
+
+            <div class="editor-preview-layout">
+                <!-- 左侧代码编辑器 -->
+                <div class="editor-panel">
+                    <div class="panel-header">
+                        <span><i class="fas fa-code"></i> HTML代码</span>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="btnPasteHtml" title="从剪贴板粘贴">
+                                <i class="fas fa-paste"></i> 粘贴
+                            </button>
+                            <button class="btn-icon" id="btnClearHtml" title="清空编辑器">
+                                <i class="fas fa-trash-alt"></i> 清空
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="htmlEditor" class="html-textarea" placeholder="将CodeBuddy生成的HTML代码粘贴到此处..."></textarea>
+                </div>
+
+                <!-- 右侧预览 -->
+                <div class="preview-panel">
+                    <div class="panel-header">
+                        <span><i class="fas fa-desktop"></i> 实时预览</span>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="btnRefreshPreview" title="刷新预览">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </div>
+                    </div>
+                    <div class="preview-frame-wrapper">
+                        <iframe id="previewFrame" class="preview-frame"></iframe>
+                        <div class="preview-empty" id="previewEmpty">
+                            <i class="fas fa-image"></i>
+                            <p>粘贴HTML代码后将在此处预览</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-bar">
+                <div class="export-options">
+                    <label class="export-label">导出格式：</label>
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="exportFormat" value="png" checked>
+                            <span>PNG</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="exportFormat" value="jpg">
+                            <span>JPG</span>
+                        </label>
+                    </div>
+                    <label class="export-label" style="margin-left:20px;">缩放比例：</label>
+                    <select id="exportScale" class="form-select small">
+                        <option value="1">1x</option>
+                        <option value="2">2x</option>
+                        <option value="3" selected>3x（最高清）</option>
+                    </select>
+                </div>
+                <div class="export-actions">
+                    <button class="btn btn-secondary" id="btnBackToPrompt">
+                        <i class="fas fa-arrow-left"></i> 返回
+                    </button>
+                    <button class="btn btn-success" id="btnExport" title="将预览的海报导出为图片">
+                        <i class="fas fa-download"></i> 导出图片
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- html2canvas -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

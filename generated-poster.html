@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>混元AI播客：重塑信息获取与听觉体验的新范式</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', '微软雅黑', sans-serif;
+            background: #1a0a2e;
+            padding: 0;
+        }
+
+        .poster {
+            background: linear-gradient(168deg, #2d1045 0%, #4a148c 28%, #6a1b6a 50%, #4a148c 72%, #1a0a2e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 玫瑰金光晕 */
+        .poster::before {
+            content: '';
+            position: absolute;
+            top: -90px;
+            right: -40px;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244,143,177,0.10) 0%, rgba(255,193,7,0.06) 40%, transparent 70%);
+            pointer-events: none;
+        }
+        .poster::after {
+            content: '';
+            position: absolute;
+            bottom: 100px;
+            left: -70px;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(156,39,176,0.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* 头部 */
+        .header {
+            padding: 36px 48px 28px;
+            position: relative;
+            z-index: 1;
+        }
+        .logo-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        /* Logo高度 = 标题34px × 50% = 17px */
+        .logo-bar img {
+            height: 17px;
+            object-fit: contain;
+            opacity: 0.95;
+        }
+        .title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.35;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .t1 {
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .t2 {
+            color: #ffd54f;
+            text-shadow: 0 0 18px rgba(255,213,79,0.4), 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.78);
+        }
+        .meta-item i {
+            color: #ffd54f;
+            font-size: 13px;
+        }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            margin: 0 48px;
+            background: linear-gradient(90deg, transparent, rgba(244,143,177,0.2) 25%, rgba(255,213,79,0.18) 75%, transparent);
+        }
+
+        /* 通用section */
+        .section {
+            padding: 20px 48px;
+            position: relative;
+            z-index: 1;
+        }
+        .sec-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sec-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            background: linear-gradient(135deg, #f48fb1, #ce93d8);
+            flex-shrink: 0;
+        }
+        .sec-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* 内容介绍 — 三列 */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .intro-card {
+            background: rgba(244,143,177,0.06);
+            border: 1px solid rgba(244,143,177,0.14);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .intro-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .intro-card-title i { margin-right: 4px; }
+        .intro-card-text {
+            font-size: 13px;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.6;
+        }
+
+        /* 内容大纲 */
+        .outline-list { list-style: none; }
+        .outline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(244,143,177,0.07);
+        }
+        .outline-item:last-child { border-bottom: none; }
+        .outline-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f48fb1, #ce93d8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .outline-content { flex: 1; }
+        .outline-content strong {
+            color: #ffffff;
+            font-size: 14px;
+        }
+        .outline-content span {
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        /* 课程收益 — 三列 */
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .benefit-card {
+            background: rgba(255,213,79,0.04);
+            border: 1px solid rgba(255,213,79,0.12);
+            border-radius: 10px;
+            padding: 18px 16px;
+            text-align: center;
+        }
+        .benefit-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd54f, #f48fb1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 16px;
+            color: #4a148c;
+        }
+        .benefit-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffd54f;
+            margin-bottom: 6px;
+        }
+        .benefit-text {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.55;
+        }
+
+        /* 嘉宾 — 两列 */
+        .speaker-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .speaker-card {
+            background: rgba(244,143,177,0.06);
+            border: 1px solid rgba(244,143,177,0.14);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .speaker-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(244,143,177,0.32);
+            flex-shrink: 0;
+        }
+        .speaker-info { flex: 1; }
+        .speaker-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+        .speaker-dept {
+            font-size: 12px;
+            color: #ffd54f;
+            margin-bottom: 5px;
+        }
+        .speaker-desc {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.68);
+            line-height: 1.5;
+        }
+
+        /* 报名 */
+        .register-section {
+            padding: 18px 48px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .reg-btn {
+            display: inline-block;
+            padding: 14px 56px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #4a148c;
+            background: linear-gradient(135deg, #ffd54f, #f48fb1);
+            border-radius: 30px;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(244,143,177,0.35), 0 0 30px rgba(255,213,79,0.12);
+            letter-spacing: 2px;
+        }
+
+        /* 二维码 + 礼品 同行 */
+        .qr-gift-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            padding: 0 48px 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .qr-card, .gift-card {
+            background: rgba(244,143,177,0.04);
+            border: 1px solid rgba(244,143,177,0.10);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+        }
+        .qr-card img, .gift-card img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .qr-card p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.65);
+        }
+        .gift-card p {
+            font-size: 13px;
+            color: #ffd54f;
+            font-weight: 600;
+        }
+
+        /* 底部 */
+        .footer {
+            padding: 16px 48px 28px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .footer-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(244,143,177,0.15), transparent);
+            margin-bottom: 14px;
+        }
+        .footer-text {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="poster">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo-bar">
+                <img src="LOGO_IMAGE_1" alt="Logo">
+            </div>
+            <h1 class="title">
+                <span class="t1">混元AI播客：</span><br>
+                <span class="t2">重塑信息获取与听觉体验的新范式</span>
+            </h1>
+            <div class="meta-row">
+                <div class="meta-item"><i class="far fa-calendar-alt"></i> 2026年3月22日 周日 14:30</div>
+                <div class="meta-item"><i class="fas fa-video"></i> 线上直播</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 内容介绍 -->
+        <div class="section">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-lightbulb"></i></div>
+                <h2 class="sec-title">内容介绍</h2>
+            </div>
+            <div class="intro-grid">
+                <div class="intro-card">
+                    <div class="intro-card-title"><i class="fas fa-exclamation-circle"></i> 信息消费新痛点</div>
+                    <div class="intro-card-text">在信息爆炸时代，长文阅读枯燥耗时，传统TTS朗读机械生硬，缺乏情感与代入感，难以利用碎片化时间高效吸收知识。</div>
+                </div>
+                <div class="intro-card">
+                    <div class="intro-card-title"><i class="fas fa-file-alt"></i> 从文档到脚本的跨越</div>
+                    <div class="intro-card-text">传统摘要工具只能缩减字数，无法改变阅读体验。AI播客的核心在于"文生文"的重构能力，将晦涩的文档转化为生动、口语化的对谈脚本。</div>
+                </div>
+                <div class="intro-card">
+                    <div class="intro-card-title"><i class="fas fa-robot"></i> 大模型的内容导演</div>
+                    <div class="intro-card-text">利用混元大模型强大的自然语言理解与生成能力，扮演"策划+编剧"双重角色，自动提取核心观点，构建双人对话逻辑，并注入幽默、类比等人类表达特征。</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 内容大纲 -->
+        <div class="section">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-list-ol"></i></div>
+                <h2 class="sec-title">内容大纲</h2>
+            </div>
+            <ol class="outline-list">
+                <li class="outline-item">
+                    <div class="outline-num">1</div>
+                    <div class="outline-content">
+                        <strong>文本重构的挑战</strong><br>
+                        <span>解析从"书面语"转为"口语"的难点，探讨如何解决长文逻辑断层、信息密度过大及表达生硬等问题。</span>
+                    </div>
+                </li>
+                <li class="outline-item">
+                    <div class="outline-num">2</div>
+                    <div class="outline-content">
+                        <strong>混元文生文核心技术</strong><br>
+                        <span>深入讲解混元大模型在长上下文理解与角色扮演上的优势，如何精准提取关键信息并避免幻觉。</span>
+                    </div>
+                </li>
+                <li class="outline-item">
+                    <div class="outline-num">3</div>
+                    <div class="outline-content">
+                        <strong>高质量脚本生成实战</strong><br>
+                        <span>揭秘"提示词工程"在播客生成中的应用，包括如何通过Prompt控制对话风格、设置起承转合、以及模拟真实人类的交互感。</span>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 课程收益 -->
+        <div class="section">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-trophy"></i></div>
+                <h2 class="sec-title">课程收益</h2>
+            </div>
+            <div class="benefit-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-headphones-alt"></i></div>
+                    <div class="benefit-title">掌握高效学习工具</div>
+                    <div class="benefit-text">学会利用混元AI播客将私有资料转化为高质量音频，大幅提升信息摄入效率。</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-cogs"></i></div>
+                    <div class="benefit-title">洞察技术落地思路</div>
+                    <div class="benefit-text">了解大模型在"内容理解+音频生成"复合场景下的产品化路径与技术难点攻克。</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="benefit-title">探索内容创作新方向</div>
+                    <div class="benefit-text">为内容创作者提供将文字内容低成本转为音频节目的新思路与解决方案。</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 分享嘉宾 -->
+        <div class="section">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-user-tie"></i></div>
+                <h2 class="sec-title">分享嘉宾</h2>
+            </div>
+            <div class="speaker-grid">
+                <div class="speaker-card">
+                    <img class="speaker-avatar" src="SPEAKER_AVATAR_1" alt="嘉宾头像">
+                    <div class="speaker-info">
+                        <div class="speaker-name">ericxyliu(刘晓轶)</div>
+                        <div class="speaker-dept">S3学习发展部</div>
+                        <div class="speaker-desc">又定义了管理组织这些属性，这些我们也动不了，估计是共性问题</div>
+                    </div>
+                </div>
+                <div class="speaker-card">
+                    <img class="speaker-avatar" src="SPEAKER_AVATAR_2" alt="嘉宾头像">
+                    <div class="speaker-info">
+                        <div class="speaker-name">ericxyliu(刘晓轶)</div>
+                        <div class="speaker-dept">S3学习发展部</div>
+                        <div class="speaker-desc">大模型的内容导演：利用混元大模型强大的自然语言理解与生成能力，扮演"策划+编剧"双重角色，自动提取核心观点，构建双人对话逻辑，并注入幽默、类比等人类表达特征。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 报名入口 -->
+        <div class="register-section">
+            <a class="reg-btn" href="REGISTER_LINK_URL">
+                <i class="fas fa-rocket"></i>&nbsp; 立即报名
+            </a>
+        </div>
+
+        <!-- 二维码 + 礼品 -->
+        <div class="qr-gift-row">
+            <div class="qr-card">
+                <img src="QRCODE_IMAGE_URL" alt="群二维码">
+                <p>扫码入群，获取更多信息</p>
+            </div>
+            <div class="gift-card">
+                <img src="GIFT_IMAGE_URL" alt="礼品图">
+                <p><i class="fas fa-gift"></i> 互动赢好礼</p>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">关于本课程如有疑问，欢迎随时联系ericxyliu(刘晓轶)、v_yyunnchen(陈艺芸)，谢谢!</p>
+        </div>
+    </div>
+</body>
+</html>
