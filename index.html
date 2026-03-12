@@ -86,7 +86,7 @@
             <!-- 第1行：海报底图 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-image"></i> 海报底图（如有）
+                    <i class="fas fa-image"></i> 海报底图 <span style="font-size:11px;color:#888;font-weight:400;">（选填）</span>
                     <span class="hint-badge" title="上传自定义底图后，将覆盖模板默认背景。支持 JPG、PNG、GIF、WebP 格式">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -151,7 +151,7 @@
             <!-- 第3行：Logo上传 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-star"></i> Logo上传
+                    <i class="fas fa-star"></i> Logo上传 <span style="font-size:11px;color:#888;font-weight:400;">（选填）</span>
                     <span class="hint-badge" title="上传活动/公司Logo，最多6个。支持 JPG、PNG、GIF、WebP、SVG 格式">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -170,12 +170,17 @@
                     </div>
                     <div class="logo-count"><span id="logoCount">0</span>/6</div>
                 </div>
+                <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
+                    <label style="font-size: 13px; color: var(--text-secondary); white-space: nowrap;">Logo高度：</label>
+                    <input type="number" id="logoHeight" class="form-input" value="16" min="8" max="120" step="1" style="width: 80px; padding: 6px 10px;">
+                    <span style="font-size: 12px; color: var(--text-muted);">px（默认16px，可自定义）</span>
+                </div>
             </div>
 
             <!-- 分享主题 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-heading"></i> 分享主题
+                    <i class="fas fa-heading"></i> 分享主题 <span style="font-size:11px;color:#888;font-weight:400;">（选填，留空则不生成大标题）</span>
                     <span class="hint-badge" title="填写本次分享/活动的主题名称，将作为海报的大标题">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -186,7 +191,7 @@
             <!-- 第4行：内容介绍 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-file-alt"></i> 内容介绍
+                    <i class="fas fa-file-alt"></i> 内容介绍 <span style="font-size:11px;color:#888;font-weight:400;">（选填，留空则不生成该区域）</span>
                     <span class="hint-badge" title="简要描述海报的主题内容、活动背景等信息">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -197,7 +202,7 @@
             <!-- 分享嘉宾 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-user-tie"></i> 分享嘉宾
+                    <i class="fas fa-user-tie"></i> 分享嘉宾 <span style="font-size:11px;color:#888;font-weight:400;">（选填，姓名留空则忽略）</span>
                     <span class="hint-badge" title="添加讲师姓名和头像，头像将嵌入到生成的海报中。可添加多位嘉宾">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -213,7 +218,7 @@
             <!-- 内容大纲 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-list-ol"></i> 内容大纲
+                    <i class="fas fa-list-ol"></i> 内容大纲 <span style="font-size:11px;color:#888;font-weight:400;">（选填，留空则不生成该区域）</span>
                     <span class="hint-badge" title="列出海报的核心内容要点或议程大纲，每行一个要点">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -224,7 +229,7 @@
             <!-- 课程收益 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-trophy"></i> 课程收益
+                    <i class="fas fa-trophy"></i> 课程收益 <span style="font-size:11px;color:#888;font-weight:400;">（选填，留空则不生成该区域）</span>
                     <span class="hint-badge" title="描述参与者能从中获得什么收益或价值">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -263,7 +268,7 @@
             <!-- 群二维码 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-qrcode"></i> 群二维码
+                    <i class="fas fa-qrcode"></i> 群二维码 <span style="font-size:11px;color:#888;font-weight:400;">（选填）</span>
                     <span class="hint-badge" title="上传活动交流群的二维码图片，方便参与者扫码入群">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -285,7 +290,7 @@
             <!-- 第11行：礼品图 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-gift"></i> 礼品图
+                    <i class="fas fa-gift"></i> 礼品图 <span style="font-size:11px;color:#888;font-weight:400;">（选填）</span>
                     <span class="hint-badge" title="上传活动礼品的展示图片，吸引更多参与者">
                         <i class="fas fa-question-circle"></i>
                     </span>
@@ -307,7 +312,7 @@
             <!-- 第12行：落款 -->
             <div class="form-card">
                 <h3 class="card-title">
-                    <i class="fas fa-pen-fancy"></i> 落款
+                    <i class="fas fa-pen-fancy"></i> 落款 <span style="font-size:11px;color:#888;font-weight:400;">（选填，留空则不生成底部落款）</span>
                     <span class="hint-badge" title="海报底部的署名或联系信息">
                         <i class="fas fa-question-circle"></i>
                     </span>

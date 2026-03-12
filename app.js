@@ -282,6 +282,7 @@
             bgImageName: state.bgImage?.name || '',
             colorScheme: state.bgImage ? '以底图为准' : (colorMeta[$('#colorScheme').value] || '跟随模板默认'),
             logos: state.logos,
+            logoHeight: parseInt($('#logoHeight').value) || 16,
             speakers: state.speakers,
             shareTitle: $('#shareTitle').value.trim(),
             contentIntro: $('#contentIntro').value.trim(),
@@ -298,6 +299,18 @@
 
     // ===== 生成Prompt =====
     function generatePrompt(data) {
+        const hasTitle = !!data.shareTitle;
+        const hasTime = !!data.shareTime;
+        const hasIntro = !!data.contentIntro;
+        const hasOutline = !!data.contentOutline;
+        const hasBenefits = !!data.courseBenefits;
+        const hasLogos = data.logos.length > 0;
+        const validSpeakers = data.speakers.filter(s => s.name.trim());
+        const hasSpeakers = validSpeakers.length > 0;
+        const hasQrcode = !!data.qrcodeImage;
+        const hasGift = !!data.giftImage;
+        const hasSignature = !!data.signature;
+
         let prompt = `请帮我生成一个精美的HTML海报页面，要求如下：
 
 ## 一、整体风格
@@ -310,34 +323,41 @@ ${data.hasBgImage ? `- 注意：用户已上传自定义底图（${data.bgImageN
 
 ## 二、海报内容结构
 
-### 头部区域
-- 大标题：${data.shareTitle || '从内容介绍中提取主题'}
-- 活动时间：${data.shareTime || '（待定）'}
-- 活动形式：${data.shareFormat}
-`;
+### 头部区域`;
 
-        // Logo — 融入base64
-        if (data.logos.length > 0) {
-            prompt += `- Logo区域放在海报左上角（左对齐），共${data.logos.length}个Logo横向排列。Logo高度应为大标题字体大小的50%（例如大标题32px则Logo高16px），所有Logo高度统一，与第一个Logo保持一致大小。Logo与下方大标题之间需要保留一行空距（约margin-bottom: 24px）。【重要】深色背景下Logo请使用白色版本显示，浅色背景下使用黑色版本，不确定时默认用白色。不要使用CSS filter来改变Logo颜色（html2canvas不支持），请直接提示用户上传对应颜色版本的Logo。各Logo的img src如下：\n`;
+        if (hasTitle) {
+            prompt += `\n- 大标题：${data.shareTitle}`;
+        }
+        if (hasTime) {
+            prompt += `\n- 活动时间：${data.shareTime}`;
+        }
+        prompt += `\n- 活动形式：${data.shareFormat}`;
+
+        // Logo
+        if (hasLogos) {
+            prompt += `\n- Logo区域放在海报左上角（左对齐），共${data.logos.length}个Logo横向排列。Logo高度设为 ${data.logoHeight}px，所有Logo高度统一，与第一个Logo保持一致大小。Logo与下方大标题之间需要保留一行空距（约margin-bottom: 24px）。【重要】深色背景下Logo请使用白色版本显示，浅色背景下使用黑色版本，不确定时默认用白色。不要使用CSS filter来改变Logo颜色（html2canvas不支持），请直接提示用户上传对应颜色版本的Logo。各Logo的img src如下：\n`;
             data.logos.forEach((logo, idx) => {
                 prompt += `  - Logo${idx + 1}（${logo.name}）：src="LOGO_IMAGE_${idx + 1}"\n`;
             });
         }
 
-        prompt += `
-### 内容介绍
-${data.contentIntro || '（用户未填写）'}
+        // 内容介绍（仅有内容时生成）
+        if (hasIntro) {
+            prompt += `\n### 内容介绍\n${data.contentIntro}\n`;
+        }
 
-### 内容大纲
-${data.contentOutline || '（用户未填写）'}
+        // 内容大纲（仅有内容时生成）
+        if (hasOutline) {
+            prompt += `\n### 内容大纲\n${data.contentOutline}\n`;
+        }
 
-### 课程收益
-${data.courseBenefits || '（用户未填写）'}
-`;
+        // 课程收益（仅有内容时生成）
+        if (hasBenefits) {
+            prompt += `\n### 课程收益\n${data.courseBenefits}\n`;
+        }
 
-        // 嘉宾 — 融入头像
-        const validSpeakers = data.speakers.filter(s => s.name.trim());
-        if (validSpeakers.length > 0) {
+        // 嘉宾（仅有有效嘉宾时生成）
+        if (hasSpeakers) {
             prompt += `\n### 分享嘉宾（共${validSpeakers.length}位，请用卡片横向排列展示，使用CSS grid或flexbox确保所有嘉宾在同一行内）\n`;
             validSpeakers.forEach((sp, idx) => {
                 prompt += `${idx + 1}. ${sp.name}`;
@@ -351,57 +371,104 @@ ${data.courseBenefits || '（用户未填写）'}
 
         // 报名入口（始终生成）
         prompt += `\n### 报名入口
-- 请添加一个醒目的"立即报名"按钮，样式要突出、吸引点击，使用主题配色
+- 请添加一个醒目的"立即报名"按钮，放在头部区域的活动形式信息栏下方（在header内部、info-bar之后）
+- 按钮样式要突出、吸引点击，在深色背景下使用白色底+主题色文字的配色方案
 - 按钮链接用占位符 href="REGISTER_LINK_URL"
 `;
 
-        // 二维码 + 礼品图 — 强制同行
-        if (data.qrcodeImage && data.giftImage) {
+        // 二维码 + 礼品图
+        if (hasQrcode && hasGift) {
             prompt += `\n### 群二维码 + 礼品展示（必须同一行）
 - 【重要】群二维码和礼品图必须放在同一行（使用 grid 两列或 flexbox 横向排列），绝对不能拆成两行纵向堆叠
 - 左侧：群二维码图片 <img src="QRCODE_IMAGE_URL">，配文字"扫码入群，获取更多信息"
 - 右侧：礼品图片 <img src="GIFT_IMAGE_URL">，配文字"互动赢好礼"
 `;
-        } else if (data.qrcodeImage) {
+        } else if (hasQrcode) {
             prompt += `\n### 群二维码
 - 请展示群二维码图片：<img src="QRCODE_IMAGE_URL">
 - 配文字"扫码入群，获取更多信息"
 `;
-        } else if (data.giftImage) {
+        } else if (hasGift) {
             prompt += `\n### 礼品展示
 - 请展示礼品图片：<img src="GIFT_IMAGE_URL">
 - 配文字"互动赢好礼"
 `;
         }
 
-        if (data.signature) {
-            prompt += `\n### 底部落款
-${data.signature}
-`;
+        // 底部落款（仅有内容时生成）
+        if (hasSignature) {
+            prompt += `\n### 底部落款\n${data.signature}\n`;
         }
 
-        prompt += `
-## 三、技术要求
-1. 生成一个完整的、可直接在浏览器打开的HTML文件
-2. 所有CSS样式内联在<style>标签中，不依赖外部CSS文件（Font Awesome CDN除外）
-3. HTML结构语义化，代码整洁
-4. 海报整体设计要精美、专业，排版要层次分明
-5. 内容大纲部分用编号列表展示
-6. 课程收益用图标+卡片形式展示，如果是3项则横向一行排列，不要留空白
-7. 嘉宾信息用卡片+头像形式横向一行排列展示，不要留空白
-8. 所有并列展示的内容（如3个卡片、3个收益项），统一横向排列在一行内，不要纵向堆叠，不要留大面积空白
-9. 海报内所有图片（Logo、头像、二维码、礼品图）的src属性请使用上文中给出的占位符，我会在后续替换为真实图片
-10. 【重要】大标题和所有文字不要使用 -webkit-background-clip: text 或 background-clip: text 等CSS属性来做渐变文字效果，因为导出图片时html2canvas不支持该特性会导致文字不可见。请改用纯色 color + text-shadow 来实现视觉效果
-11. 【重要】Logo必须放在海报左上角（左对齐），Logo高度应为大标题字体大小的50%（例如大标题font-size为32px时Logo高度设为16px），多个Logo之间保持一致的大小（以第一个Logo为基准）。Logo与大标题之间需保留一行空距（约24px）
-12. 【重要】Logo图片的img标签不要使用CSS filter属性（如brightness、invert、grayscale等），因为html2canvas导出图片时不支持filter会导致Logo变黑。如需调节Logo亮度请直接用opacity属性。深色背景下Logo应使用白色版本，浅色背景下使用黑色版本，不确定时默认使用白色版本
-13. 【重要】海报不能有大量留白，整体布局必须紧凑。各section之间margin-bottom不超过20px，卡片内padding适中（16px左右），内容信息充实饱满，避免出现空旷区域。文字段落之间行距和间距要紧凑
-14. 【重要】如果同时存在群二维码和礼品图，必须将两者放在同一行横向排列（使用CSS grid的repeat(2,1fr)或flexbox横向布局），绝对不能拆成上下两行纵向堆叠
-15. 【重要】嘉宾卡片必须横向排列在同一行内（使用CSS grid的repeat(N,1fr)，N为嘉宾数量，或flexbox横向布局），不要纵向堆叠
-16. 【重要】字体必须包含"微软雅黑"：font-family: 'PingFang SC', 'Microsoft YaHei', '微软雅黑', sans-serif
-17. 【重要】海报中所有板块标题、标签、装饰文字等不要添加英文翻译（如Introduction、Agenda、Benefits、Speakers、Registration Open、Powered by等），只使用中文即可。去掉所有英文副标题、英文装饰文字
-18. 【重要】大标题必须居中显示（text-align: center）。大标题一般不换行，如果标题确实太长需要换行，只能在"："（全角冒号）、":"（半角冒号）、"---"、"-"等分隔符处换行，不要在其他位置随意断行。标题可以对关键部分使用不同颜色（如高亮色）来增加层次感，但绝对不能使用 background-clip: text，只用纯色 color + text-shadow 来实现
+        // ===== 技术要求（根据实际填写内容动态生成） =====
+        let techRules = [];
+        techRules.push('生成一个完整的、可直接在浏览器打开的HTML文件');
+        techRules.push('所有CSS样式内联在<style>标签中，不依赖外部CSS文件（Font Awesome CDN除外）');
+        techRules.push('HTML结构语义化，代码整洁');
+        techRules.push('海报整体设计要精美、专业，排版要层次分明');
 
-请直接输出完整的HTML代码，不要额外解释。`;
+        if (hasOutline) {
+            techRules.push('内容大纲部分用编号列表展示');
+        }
+        if (hasBenefits) {
+            techRules.push('课程收益用图标+卡片形式展示，如果是3项则横向一行排列，不要留空白');
+        }
+        if (hasSpeakers) {
+            techRules.push('嘉宾信息用卡片+头像形式横向一行排列展示，不要留空白');
+        }
+
+        techRules.push('所有并列展示的内容（如3个卡片、3个收益项），统一横向排列在一行内，不要纵向堆叠，不要留大面积空白');
+
+        const hasAnyImage = hasLogos || hasSpeakers || hasQrcode || hasGift;
+        if (hasAnyImage) {
+            techRules.push('海报内所有图片（Logo、头像、二维码、礼品图）的src属性请使用上文中给出的占位符，我会在后续替换为真实图片');
+        }
+
+        techRules.push('【重要】大标题和所有文字不要使用 -webkit-background-clip: text 或 background-clip: text 等CSS属性来做渐变文字效果，因为导出图片时html2canvas不支持该特性会导致文字不可见。请改用纯色 color + text-shadow 来实现视觉效果');
+
+        if (hasLogos) {
+            techRules.push(`【重要】Logo必须放在海报左上角（左对齐），Logo高度设为 ${data.logoHeight}px，多个Logo之间保持一致的大小（以第一个Logo为基准）。Logo与大标题之间需保留一行空距（约24px）`);
+            techRules.push('【重要】Logo图片的img标签不要使用CSS filter属性（如brightness、invert、grayscale等），因为html2canvas导出图片时不支持filter会导致Logo变黑。如需调节Logo亮度请直接用opacity属性。深色背景下Logo应使用白色版本，浅色背景下使用黑色版本，不确定时默认使用白色版本');
+        }
+
+        techRules.push('【重要】海报不能有大量留白，整体布局必须紧凑。各section之间margin-bottom不超过20px，卡片内padding适中（16px左右），内容信息充实饱满，避免出现空旷区域。文字段落之间行距和间距要紧凑');
+
+        if (hasQrcode && hasGift) {
+            techRules.push('【重要】如果同时存在群二维码和礼品图，必须将两者放在同一行横向排列（使用CSS grid的repeat(2,1fr)或flexbox横向布局），绝对不能拆成上下两行纵向堆叠');
+        }
+        if (hasSpeakers) {
+            techRules.push(`【重要】嘉宾卡片必须横向排列在同一行内（使用CSS grid的repeat(${validSpeakers.length},1fr)，或flexbox横向布局），不要纵向堆叠`);
+        }
+
+        techRules.push('【重要】字体必须包含"微软雅黑"：font-family: \'PingFang SC\', \'Microsoft YaHei\', \'微软雅黑\', sans-serif');
+        techRules.push('【重要】海报中所有板块标题、标签、装饰文字等不要添加英文翻译（如Introduction、Agenda、Benefits、Speakers、Registration Open、Powered by等），只使用中文即可。去掉所有英文副标题、英文装饰文字');
+
+        if (hasTitle) {
+            techRules.push('【重要】大标题必须居中显示（text-align: center）。大标题一般不换行，如果标题确实太长需要换行，只能在"："（全角冒号）、":"（半角冒号）、"---"、"-"等分隔符处换行，不要在其他位置随意断行。标题可以对关键部分使用不同颜色（如高亮色）来增加层次感，但绝对不能使用 background-clip: text，只用纯色 color + text-shadow 来实现');
+        }
+
+        // 如果有留空的模块，添加一条总体提醒
+        const emptyModules = [];
+        if (!hasTitle) emptyModules.push('大标题');
+        if (!hasTime) emptyModules.push('活动时间');
+        if (!hasIntro) emptyModules.push('内容介绍');
+        if (!hasOutline) emptyModules.push('内容大纲');
+        if (!hasBenefits) emptyModules.push('课程收益');
+        if (!hasSpeakers) emptyModules.push('分享嘉宾');
+        if (!hasQrcode) emptyModules.push('群二维码');
+        if (!hasGift) emptyModules.push('礼品图');
+        if (!hasSignature) emptyModules.push('底部落款');
+
+        if (emptyModules.length > 0) {
+            techRules.push(`【重要】以下模块用户未填写内容，请不要在海报中生成对应的HTML区域和CSS样式，海报布局中也不要为其预留空间：${emptyModules.join('、')}`);
+        }
+
+        prompt += `\n## 三、技术要求\n`;
+        techRules.forEach((rule, idx) => {
+            prompt += `${idx + 1}. ${rule}\n`;
+        });
+
+        prompt += `\n请直接输出完整的HTML代码，不要额外解释。`;
 
         return prompt;
     }
@@ -454,9 +521,34 @@ ${data.signature}
         showToast('正在生成图片，请稍候...', 'info');
 
         try {
-            const canvas = await html2canvas(frameDoc.documentElement, {
-                scale, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', logging: false,
-                width: frameDoc.documentElement.scrollWidth, height: frameDoc.documentElement.scrollHeight,
+            // 优先截取 .poster 容器，避免截取整个documentElement导致的宽度偏差
+            const posterEl = frameDoc.querySelector('.poster') || frameDoc.documentElement;
+            const canvas = await html2canvas(posterEl, {
+                scale,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false,
+                // 明确指定截图宽高为目标元素的实际尺寸
+                width: posterEl.scrollWidth,
+                height: posterEl.scrollHeight,
+                // 移除x/y偏移
+                x: 0,
+                y: 0,
+                // onclone回调：在克隆DOM中确保背景图被正确处理
+                onclone: function(clonedDoc) {
+                    const clonedPoster = clonedDoc.querySelector('.poster');
+                    if (clonedPoster) {
+                        // 确保poster容器没有溢出
+                        clonedPoster.style.overflow = 'hidden';
+                        clonedPoster.style.borderRadius = '0';
+                    }
+                    // 确保header区域不溢出
+                    const clonedHeader = clonedDoc.querySelector('.header');
+                    if (clonedHeader) {
+                        clonedHeader.style.overflow = 'hidden';
+                    }
+                }
             });
             const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
             const quality = format === 'jpg' ? 0.92 : undefined;
@@ -483,6 +575,7 @@ ${data.signature}
         $('#shareFormat').value = '线上直播';
         $('#signature').value = '关于本课程如有疑问，欢迎随时联系ericxyliu(刘晓轶)、v_yyunnchen(陈艺芸)，谢谢!';
         $('#colorScheme').value = 'auto';
+        $('#logoHeight').value = '16';
 
         state.bgImage = null;
         state.qrcodeImage = null;
