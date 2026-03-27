@@ -40,6 +40,57 @@
                 <p class="section-desc">请填写以下信息，系统将为您生成海报制作Prompt</p>
             </div>
 
+            <!-- 一键导入Excel/CSV -->
+            <div class="form-card import-card">
+                <h3 class="card-title">
+                    <i class="fas fa-file-import"></i> 一键导入数据
+                    <span style="font-size:11px;color:#888;font-weight:400;">（选填，支持 Excel / CSV 文件）</span>
+                    <span class="hint-badge" title="上传包含海报信息的Excel或CSV文件，系统将自动解析并填充到下方对应字段中。如不上传，可手动填写各字段">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                </h3>
+                <div class="import-upload-area" id="excelUploadArea">
+                    <input type="file" id="excelUpload" accept=".xlsx,.xls,.csv" hidden>
+                    <div class="import-placeholder" id="excelPlaceholder">
+                        <div class="import-icon-row">
+                            <div class="import-icon-box excel-icon">
+                                <i class="fas fa-file-excel"></i>
+                                <span>Excel</span>
+                            </div>
+                            <div class="import-icon-divider"></div>
+                            <div class="import-icon-box csv-icon">
+                                <i class="fas fa-file-csv"></i>
+                                <span>CSV</span>
+                            </div>
+                        </div>
+                        <p class="import-main-text">点击或拖拽上传文件，一键填充表单</p>
+                        <span class="import-hint">支持 .xlsx、.xls、.csv 格式 · 自动解析到对应字段</span>
+                    </div>
+                    <div class="import-result" id="excelResult" style="display:none;">
+                        <div class="import-result-header">
+                            <div class="import-result-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="excelFileName">file.xlsx</span>
+                                <span class="import-result-badge" id="excelFieldCount">已填充 0 个字段</span>
+                            </div>
+                            <button class="import-remove-btn" id="excelRemoveBtn" title="移除已导入的文件">
+                                <i class="fas fa-times"></i> 移除
+                            </button>
+                        </div>
+                        <div class="import-field-tags" id="excelFieldTags">
+                            <!-- 解析到的字段标签会动态添加到这里 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="import-template-tip">
+                    <i class="fas fa-info-circle"></i>
+                    <span>文件第一列为字段名，第二列为对应值。支持的字段：分享主题、内容介绍、嘉宾姓名、嘉宾简介、内容大纲、课程收益、分享时间、分享形式、落款</span>
+                    <button class="import-download-tpl" id="btnDownloadTemplate" title="下载模板文件">
+                        <i class="fas fa-download"></i> 下载模板
+                    </button>
+                </div>
+            </div>
+
             <!-- 模板选择 -->
             <div class="form-card template-selector">
                 <h3 class="card-title"><i class="fas fa-th-large"></i> 选择海报模板风格</h3>
@@ -170,10 +221,26 @@
                     </div>
                     <div class="logo-count"><span id="logoCount">0</span>/6</div>
                 </div>
-                <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
-                    <label style="font-size: 13px; color: var(--text-secondary); white-space: nowrap;">Logo高度：</label>
-                    <input type="number" id="logoHeight" class="form-input" value="16" min="8" max="120" step="1" style="width: 80px; padding: 6px 10px;">
-                    <span style="font-size: 12px; color: var(--text-muted);">px（默认16px，可自定义）</span>
+                <div class="logo-settings-row">
+                    <div class="logo-setting-item">
+                        <label><i class="fas fa-grip-lines-vertical"></i> Logo间距</label>
+                        <div class="setting-input-group">
+                            <input type="number" id="logoGap" class="form-input" value="16" min="4" max="60" step="2">
+                            <span class="setting-unit">px</span>
+                        </div>
+                    </div>
+                    <div class="logo-setting-divider"></div>
+                    <div class="logo-setting-item logo-divider-toggle">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="logoDivider" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text"><i class="fas fa-grip-lines-vertical"></i> 渐变分割线</span>
+                        </label>
+                    </div>
+                    <div class="logo-setting-divider"></div>
+                    <div class="logo-setting-item">
+                        <span class="setting-hint"><i class="fas fa-info-circle" style="color:var(--gold);margin-right:4px;"></i> 每个Logo可独立调整高度，宽度自适应</span>
+                    </div>
                 </div>
             </div>
 
@@ -223,7 +290,33 @@
                         <i class="fas fa-question-circle"></i>
                     </span>
                 </h3>
+                <div class="style-picker" id="outlineStylePicker">
+                    <span class="style-picker-label">展示风格：</span>
+                    <div class="style-picker-options">
+                        <label class="style-option" data-value="timeline">
+                            <input type="radio" name="outlineStyle" value="timeline" hidden>
+                            <i class="fas fa-stream"></i>
+                            <span>时间线</span>
+                        </label>
+                        <label class="style-option" data-value="card">
+                            <input type="radio" name="outlineStyle" value="card" hidden>
+                            <i class="fas fa-th-large"></i>
+                            <span>卡片式</span>
+                        </label>
+                        <label class="style-option" data-value="list">
+                            <input type="radio" name="outlineStyle" value="list" hidden>
+                            <i class="fas fa-list-ul"></i>
+                            <span>列表式</span>
+                        </label>
+                        <label class="style-option active" data-value="accordion">
+                            <input type="radio" name="outlineStyle" value="accordion" checked hidden>
+                            <i class="fas fa-layer-group"></i>
+                            <span>折叠面板</span>
+                        </label>
+                    </div>
+                </div>
                 <textarea id="contentOutline" class="form-textarea" rows="4" placeholder="请输入内容大纲，每行一个要点，例如：&#10;1. 技术架构解析&#10;2. 核心算法讲解&#10;3. 实战案例分享"></textarea>
+                <div class="style-preview-box" id="outlineStylePreview"></div>
             </div>
 
             <!-- 课程收益 -->
@@ -234,7 +327,33 @@
                         <i class="fas fa-question-circle"></i>
                     </span>
                 </h3>
+                <div class="style-picker" id="benefitStylePicker">
+                    <span class="style-picker-label">展示风格：</span>
+                    <div class="style-picker-options">
+                        <label class="style-option active" data-value="bubble">
+                            <input type="radio" name="benefitStyle" value="bubble" checked hidden>
+                            <i class="fas fa-comment-dots"></i>
+                            <span>气泡式</span>
+                        </label>
+                        <label class="style-option" data-value="card">
+                            <input type="radio" name="benefitStyle" value="card" hidden>
+                            <i class="fas fa-th-large"></i>
+                            <span>卡片式</span>
+                        </label>
+                        <label class="style-option" data-value="list">
+                            <input type="radio" name="benefitStyle" value="list" hidden>
+                            <i class="fas fa-list-ul"></i>
+                            <span>列表式</span>
+                        </label>
+                        <label class="style-option" data-value="icon-grid">
+                            <input type="radio" name="benefitStyle" value="icon-grid" hidden>
+                            <i class="fas fa-grip"></i>
+                            <span>图标网格</span>
+                        </label>
+                    </div>
+                </div>
                 <textarea id="courseBenefits" class="form-textarea" rows="4" placeholder="请输入课程收益，例如：&#10;- 掌握核心技术原理&#10;- 了解实际应用场景&#10;- 获取实战经验"></textarea>
+                <div class="style-preview-box" id="benefitStylePreview"></div>
             </div>
 
             <!-- 第8行：分享时间 + 分享形式 -->
@@ -257,9 +376,9 @@
                             </span>
                         </h3>
                         <select id="shareFormat" class="form-select">
-                            <option value="线上直播" selected>线上直播</option>
+                            <option value="Q-learning线上直播" selected>Q-learning线上直播</option>
                             <option value="线下">线下</option>
-                            <option value="线上+线下">线上+线下</option>
+                            <option value="Q-learning线上直播+线下">Q-learning线上直播+线下</option>
                         </select>
                     </div>
                 </div>
@@ -322,9 +441,22 @@
 
             <!-- 操作按钮 -->
             <div class="form-actions">
-                <button class="btn btn-secondary" id="btnReset" title="清空所有已填写的内容">
-                    <i class="fas fa-redo"></i> 重置表单
-                </button>
+                <div class="actions-left">
+                    <button class="btn btn-secondary" id="btnReset" title="清空所有已填写的内容">
+                        <i class="fas fa-redo"></i> 重置表单
+                    </button>
+                    <div class="draft-actions">
+                        <button class="btn btn-draft" id="btnSaveDraft" title="保存当前填写内容为草稿">
+                            <i class="fas fa-save"></i> 保存草稿
+                        </button>
+                        <button class="btn btn-draft" id="btnLoadDraft" title="恢复上次保存的草稿" disabled>
+                            <i class="fas fa-folder-open"></i> 恢复草稿
+                        </button>
+                        <button class="btn btn-draft-danger" id="btnDeleteDraft" title="删除已保存的草稿" style="display:none;">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
                 <button class="btn btn-primary" id="btnGenPrompt" title="根据填写内容生成Prompt">
                     生成Prompt <i class="fas fa-arrow-right"></i>
                 </button>
@@ -362,8 +494,8 @@
                     <ol>
                         <li>检查并编辑上方的Prompt（如需要）</li>
                         <li>点击 <strong>"复制"</strong> 按钮，将Prompt复制到剪贴板</li>
-                        <li>打开 <strong>CodeBuddy</strong>，将Prompt粘贴到对话框中发送</li>
-                        <li>等待CodeBuddy生成完整的HTML代码</li>
+                        <li>打开 <strong>CodeBuddy</strong> 或 <strong>ai.woa.com</strong> 等站点，将Prompt粘贴到对话框中生成对应的HTML+CSS的内联代码</li>
+                        <li>等待AI生成完整的HTML代码</li>
                         <li>复制生成的HTML代码，回到本页面点击 <strong>"下一步"</strong></li>
                     </ol>
                 </div>
@@ -402,7 +534,10 @@
                             </button>
                         </div>
                     </div>
-                    <textarea id="htmlEditor" class="html-textarea" placeholder="将CodeBuddy生成的HTML代码粘贴到此处..."></textarea>
+                    <div class="code-editor-wrapper">
+                        <div class="line-numbers" id="lineNumbers" aria-hidden="true"></div>
+                        <textarea id="htmlEditor" class="html-textarea" placeholder="将CodeBuddy生成的HTML代码粘贴到此处..."></textarea>
+                    </div>
                 </div>
 
                 <!-- 右侧预览 -->
@@ -429,8 +564,13 @@
                 <div class="export-options">
                     <label class="export-label">导出格式：</label>
                     <div class="radio-group">
+                        <label class="radio-item" title="导出为可编辑PPTX，每段文字、每个卡片、气泡、容器都是独立可编辑图层">
+                            <input type="radio" name="exportFormat" value="editable-pptx" checked>
+                            <span>可编辑PPTX</span>
+                        </label>
+
                         <label class="radio-item">
-                            <input type="radio" name="exportFormat" value="png" checked>
+                            <input type="radio" name="exportFormat" value="png">
                             <span>PNG</span>
                         </label>
                         <label class="radio-item">
@@ -449,8 +589,8 @@
                     <button class="btn btn-secondary" id="btnBackToPrompt">
                         <i class="fas fa-arrow-left"></i> 返回
                     </button>
-                    <button class="btn btn-success" id="btnExport" title="将预览的海报导出为图片">
-                        <i class="fas fa-download"></i> 导出图片
+                    <button class="btn btn-success" id="btnExport" title="将预览的海报导出">
+                        <i class="fas fa-download"></i> 导出海报
                     </button>
                 </div>
             </div>
@@ -460,8 +600,16 @@
     <!-- Toast提示 -->
     <div id="toast" class="toast"></div>
 
-    <!-- html2canvas -->
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- SheetJS (XLSX) - Excel/CSV 解析与生成（本地版，避免CDN加载失败） -->
+    <script src="xlsx.full.min.js"></script>
+    <!-- html2canvas（本地版） -->
+    <script src="html2canvas.min.js"></script>
+    <!-- modern-screenshot - 高质量DOM截图（用于PPTX混合导出） -->
+    <script src="modern-screenshot.js"></script>
+    <!-- PptxGenJS - 导出PPTX -->
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
+    <!-- 可编辑PPTX构建引擎 -->
+    <script src="pptx-builder.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
